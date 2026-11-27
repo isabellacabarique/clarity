@@ -480,6 +480,37 @@ fbq('track', 'PageView');
   }
   .plan-side .launch-badge{margin-top:14px;margin-bottom:2px;}
   .hero-actions .launch-badge{margin-bottom:10px;}
+
+  /* ---------- black friday banner ---------- */
+  .bf-banner{
+    display:flex;flex-direction:column;align-items:center;gap:4px;
+    margin-bottom:28px;position:relative;z-index:1;text-align:center;
+  }
+  .bf-eyebrow{
+    font-family:var(--font-mono);font-size:12px;font-weight:700;
+    letter-spacing:0.1em;text-transform:uppercase;color:var(--coral-dark);
+  }
+  .bf-title{
+    font-family:var(--font-display);
+    font-size:clamp(28px,5.5vw,46px);
+    font-weight:700;color:var(--coral-dark);
+    margin:2px 0 6px;letter-spacing:-0.01em;line-height:1.05;
+  }
+  .bf-countdown{display:flex;align-items:center;gap:8px;margin-top:2px;}
+  .bf-unit{
+    display:flex;flex-direction:column;align-items:center;
+    background:var(--coral);color:#fff;
+    border-radius:var(--radius-sm);
+    padding:8px 14px;min-width:56px;
+  }
+  .bf-unit span{font-family:var(--font-mono);font-size:24px;font-weight:700;line-height:1;}
+  .bf-unit small{font-size:9px;letter-spacing:0.08em;margin-top:3px;opacity:0.85;}
+  .bf-colon{font-size:22px;font-weight:700;color:var(--coral-dark);}
+  .bf-sub{font-size:13px;color:var(--ink-faint);font-weight:600;margin-top:8px;}
+  @media (max-width:480px){
+    .bf-unit{padding:7px 10px;min-width:48px;}
+    .bf-unit span{font-size:20px;}
+  }
   .plan-price{margin-top:16px;}
   .plan-price-old{
     display:block;
@@ -653,6 +684,18 @@ src="https://www.facebook.com/tr?id=1775364393712469&ev=PageView&noscript=1"
   <div class="wrap hero">
     <span class="hero-ipa" style="top:-10px; left:12%;">/ə/</span>
     <span class="hero-ipa" style="top:6px; right:10%; font-size:30px;">ˈʃ</span>
+    <div class="bf-banner">
+      <span class="bf-eyebrow">Por tiempo limitado</span>
+      <h2 class="bf-title">Oferta Black Friday</h2>
+      <div class="bf-countdown" id="bf-countdown" aria-live="polite">
+        <div class="bf-unit"><span id="bf-h">00</span><small>HORAS</small></div>
+        <span class="bf-colon">:</span>
+        <div class="bf-unit"><span id="bf-m">00</span><small>MIN</small></div>
+        <span class="bf-colon">:</span>
+        <div class="bf-unit"><span id="bf-s">00</span><small>SEG</small></div>
+      </div>
+      <span class="bf-sub" id="bf-sub">Termina hoy a la medianoche</span>
+    </div>
     <div class="hero-video-wrap" style="margin-top:0;">
       <div class="video-card" role="group" aria-label="Video de presentación de Clarity">
         <iframe src="https://player.vimeo.com/video/1225453615?h=b9a1d315c0&amp;title=0&amp;byline=0&amp;portrait=0" title="Video de presentación de Clarity" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
@@ -811,7 +854,7 @@ src="https://www.facebook.com/tr?id=1775364393712469&ev=PageView&noscript=1"
       <div class="plan-side">
         <div class="plan-check">✓</div>
         <p class="plan-label">Plan mensual</p>
-        <span class="launch-badge">Descuento especial</span>
+        <span class="launch-badge">Black Friday</span>
         <div class="plan-price">
           <span class="plan-price-old">$59 USD</span>
           <div class="plan-price-new"><span class="cur">$</span>47<span class="per">&nbsp;/ mes</span></div>
@@ -947,7 +990,7 @@ src="https://www.facebook.com/tr?id=1775364393712469&ev=PageView&noscript=1"
     <p class="lead">Únete a Clarity, la transformación de dejar de “adivinar” el inglés y empezar a escucharlo, reconocerlo y hablarlo.</p>
     <div class="hero-actions">
       <a class="btn-primary" href="#oferta" onclick="gtag('event','click_unirme',{'ubicacion':'cta_final'});">Haz clic aquí y nos vemos adentro de Clarity</a>
-      <span class="launch-badge">Descuento especial</span>
+      <span class="launch-badge">Black Friday</span>
       <span class="btn-note"><s style="text-decoration:line-through;opacity:0.65;">$59 USD</s> $47 USD/mes · cancela cuando quieras</span>
       <span class="terms-note">Al hacer clic, aceptas los <a href="terminos.html" target="_blank" rel="noopener noreferrer">Términos y Condiciones</a> y la <a href="privacidad.html" target="_blank" rel="noopener noreferrer">Política de Privacidad</a>.</span>
     </div>
@@ -982,5 +1025,34 @@ src="https://www.facebook.com/tr?id=1775364393712469&ev=PageView&noscript=1"
     </div>
   </div>
 </footer>
+<script>
+(function(){
+  var deadline = new Date("2026-11-28T00:00:00-05:00").getTime();
+  var elH = document.getElementById("bf-h");
+  var elM = document.getElementById("bf-m");
+  var elS = document.getElementById("bf-s");
+  var elSub = document.getElementById("bf-sub");
+  function pad(n){ return String(n).padStart(2, "0"); }
+  function tick(){
+    var now = new Date().getTime();
+    var diff = deadline - now;
+    if (diff <= 0){
+      elH.textContent = "00"; elM.textContent = "00"; elS.textContent = "00";
+      if (elSub) elSub.textContent = "La oferta ha terminado";
+      clearInterval(timer);
+      return;
+    }
+    var totalSeconds = Math.floor(diff / 1000);
+    var hours = Math.floor(totalSeconds / 3600);
+    var minutes = Math.floor((totalSeconds % 3600) / 60);
+    var seconds = totalSeconds % 60;
+    elH.textContent = pad(hours);
+    elM.textContent = pad(minutes);
+    elS.textContent = pad(seconds);
+  }
+  tick();
+  var timer = setInterval(tick, 1000);
+})();
+</script>
 </body>
 </html>
